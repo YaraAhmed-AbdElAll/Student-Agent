@@ -42,3 +42,26 @@ ATTENDANCE_BAR_PCT = None
 
 # Total marks of every course (coursework + final). Used only to catch bad course data.
 COURSE_TOTAL = 100
+
+
+# Study plan outline
+PLAN_MAX_WEEKS = 6       # longest plan we spread over weeks
+PLAN_MAX_MISSING = 3     # missing assignments listed in a plan
+PLAN_MAX_TOPICS = 4      # missed-lecture topics listed in a plan
+
+
+# Conversation cost control
+HISTORY_TURNS = 3        # earlier questions (with their answers) sent to the model
+MAX_REPLY_TOKENS = 1000  # safety net: the prompt already asks for short answers   # safety net: the prompt already asks for short answers
+
+
+# Rate limits (HTTP 429) from the free model API
+RATE_LIMIT_DEFAULT_WAIT = 20.0   # seconds to wait when the error does not say how long
+RATE_LIMIT_MAX_WAIT = 60.0       # never wait longer than this for one retry
+
+# Database connection pool
+DB_POOL_MAX = 5
+DB_IDLE_PING_SECONDS = 20   # test a connection that was idle longer than this before using it
+
+# How long the list of a student's courses is kept before it is read again
+COURSES_NOTE_TTL = 120

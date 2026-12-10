@@ -22,3 +22,10 @@ def owns_course(student_id, user_course_id):
             return cur.fetchone() is not None
     finally:
         conn.close()
+
+def get_language(config):
+    """'ar' or 'en', decided for this question by the app. Defaults to 'en'."""
+    if not config:
+        return "en"
+    language = config.get("configurable", {}).get("language")
+    return language if language in ("ar", "en") else "en"        

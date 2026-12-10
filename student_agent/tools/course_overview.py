@@ -117,24 +117,14 @@ def _to_float(value):
     return float(value) if value is not None else None
 
 
-def get_course_overview(user_course_id, today=None):
-    """Fetch the numbers from the database, then run the calculation."""
-    today = today or date.today()
+def build_overview(course_row, assessment_rows, today):
+    """Turn rows that are already loaded into the course overview. No database here.
 
-    conn = get_connection()
-    try:
-        with conn.cursor() as cur:
-            cur.execute(COURSE_QUERY, (user_course_id,))
-            course_row = cur.fetchone()
-            if course_row is None:
-                return {"status": "NOT_FOUND"}
-
-            cur.execute(ASSESSMENTS_QUERY, (user_course_id,))
-            assessment_rows = cur.fetchall()
-    finally:
-        conn.close()
-
-        (pass_mark, final_max, exam_date, midterm, final_score,
+    course_row: (pass_mark, final_max, exam_date, midterm, final_score,
+                 midterm_max, assessments_weight)
+    assessment_rows: (weight, max_score, due_date, score)
+    """
+    (pass_mark, final_max, exam_date, midterm, final_score,
      midterm_max, assessments_weight) = course_row
     midterm_max = _to_float(midterm_max)
     coursework_max = (
@@ -154,3 +144,23 @@ def get_course_overview(user_course_id, today=None):
         midterm_max=midterm_max,
         coursework_max=coursework_max,
     )
+
+
+def get_course_overview(user_course_id, today=None):
+    """Fetch the numbers from the database, then run the calculation."""
+    today = today or date.today()
+
+    conn = get_connection()
+    try:
+        with conn.cursor() as cur:
+            cur.execute(COURSE_QUERY, (user_course_id,))
+            course_row = cur.fetchone()
+            if course_row is None:
+                return {"status": "NOT_FOUND"}
+
+            cur.execute(ASSESSMENTS_QUERY, (user_course_id,))
+            assessment_rows = cur.fetchall()
+    finally:
+        conn.close()
+
+    return build_overview(course_row, assessment_rows, today)
